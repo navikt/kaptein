@@ -1,3 +1,5 @@
+import { IS_2027_OR_LATER } from '@/lib/date';
+
 export enum Utfall {
   TRUKKET = '1',
   RETUR = '2',
@@ -276,6 +278,10 @@ export enum Sakstype {
   OMGJØRINGSKRAV = '5',
   BEGJÆRING_OM_GJENOPPTAK = '6',
   BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN = '7',
+  ANKE_AFTER_2027 = '8',
+  ANKE_I_TR_AFTER_2027 = '9',
+  BEGJÆRING_OM_GJENOPPTAK_AFTER_2027 = '10',
+  BEGJÆRING_OM_GJENOPPTAK_I_TR_AFTER_2027 = '11',
 }
 
 export enum PåVentReasonCommon {
@@ -315,12 +321,29 @@ export interface SakstypeToPåVentReasons extends IKodeverkSimpleValue<Sakstype>
   sattPaaVentReasons: IKodeverkValue<PåVentReason>[];
 }
 
-export const KA_SAKSTYPER = [
-  Sakstype.KLAGE,
-  Sakstype.ANKE,
-  Sakstype.BEHANDLING_ETTER_TR_OPPHEVET,
-  Sakstype.OMGJØRINGSKRAV,
-  Sakstype.BEGJÆRING_OM_GJENOPPTAK,
-];
+export const KA_SAKSTYPER = IS_2027_OR_LATER
+  ? [
+      Sakstype.KLAGE,
+      Sakstype.ANKE,
+      Sakstype.ANKE_AFTER_2027,
+      Sakstype.BEHANDLING_ETTER_TR_OPPHEVET,
+      Sakstype.OMGJØRINGSKRAV,
+      Sakstype.BEGJÆRING_OM_GJENOPPTAK,
+      Sakstype.BEGJÆRING_OM_GJENOPPTAK_AFTER_2027,
+    ]
+  : [
+      Sakstype.KLAGE,
+      Sakstype.ANKE,
+      Sakstype.BEHANDLING_ETTER_TR_OPPHEVET,
+      Sakstype.OMGJØRINGSKRAV,
+      Sakstype.BEGJÆRING_OM_GJENOPPTAK,
+    ];
 
-export const TR_SAKSTYPER = [Sakstype.ANKE_I_TRYGDERETTEN, Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN];
+export const TR_SAKSTYPER = IS_2027_OR_LATER
+  ? [
+      Sakstype.ANKE_I_TRYGDERETTEN,
+      Sakstype.ANKE_I_TR_AFTER_2027,
+      Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN,
+      Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TR_AFTER_2027,
+    ]
+  : [Sakstype.ANKE_I_TRYGDERETTEN, Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN];

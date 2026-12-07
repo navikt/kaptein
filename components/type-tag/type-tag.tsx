@@ -4,24 +4,18 @@ import { Skeleton, Tag, type TagProps } from '@navikt/ds-react';
 import { useClientKodeverkFetch } from '@/lib/client/use-client-fetch';
 import { type IKodeverkSimpleValue, Sakstype } from '@/lib/types';
 
-const SAKSTYPE_TO_TAG_VARIANT: Record<Sakstype, TagProps['variant']> = {
-  [Sakstype.KLAGE]: 'alt1-filled',
-  [Sakstype.ANKE]: 'success-filled',
-  [Sakstype.ANKE_I_TRYGDERETTEN]: 'error-filled',
-  [Sakstype.OMGJØRINGSKRAV]: 'info-filled',
-  [Sakstype.BEHANDLING_ETTER_TR_OPPHEVET]: 'alt2-filled',
-  [Sakstype.BEGJÆRING_OM_GJENOPPTAK]: 'warning-filled',
-  [Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN]: 'alt3-filled',
-};
-
-const SAKSTYPE_TO_LABEL: Record<Sakstype, string> = {
-  [Sakstype.KLAGE]: 'Klage',
-  [Sakstype.ANKE]: 'Anke',
-  [Sakstype.ANKE_I_TRYGDERETTEN]: 'Anke i Trygderetten',
-  [Sakstype.OMGJØRINGSKRAV]: 'Omgjøringskrav',
-  [Sakstype.BEHANDLING_ETTER_TR_OPPHEVET]: 'Behandling etter Trygderetten opphevet',
-  [Sakstype.BEGJÆRING_OM_GJENOPPTAK]: 'Begjæring om gjenopptak',
-  [Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN]: 'Begjæring om gjenopptak i Trygderetten',
+const SAKSTYPE_TO_TAG_VARIANT: Record<Sakstype, TagProps['data-color']> = {
+  [Sakstype.KLAGE]: 'meta-purple',
+  [Sakstype.ANKE]: 'success',
+  [Sakstype.ANKE_AFTER_2027]: 'brand-magenta',
+  [Sakstype.ANKE_I_TRYGDERETTEN]: 'danger',
+  [Sakstype.ANKE_I_TR_AFTER_2027]: 'brand-beige',
+  [Sakstype.OMGJØRINGSKRAV]: 'info',
+  [Sakstype.BEHANDLING_ETTER_TR_OPPHEVET]: 'meta-lime',
+  [Sakstype.BEGJÆRING_OM_GJENOPPTAK]: 'success',
+  [Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN]: 'neutral',
+  [Sakstype.BEGJÆRING_OM_GJENOPPTAK_AFTER_2027]: 'brand-magenta',
+  [Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TR_AFTER_2027]: 'warning',
 };
 
 interface Props extends Omit<TagProps, 'variant' | 'children'> {
