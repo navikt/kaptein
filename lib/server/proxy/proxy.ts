@@ -1,6 +1,4 @@
-import http, { type IncomingMessage, type OutgoingHttpHeaders } from 'node:http';
-import https from 'node:https';
-import { AbortError, ProxyError, TimeoutError } from '@/lib/server/proxy/errors';
+import { AbortError, ProxyError } from '@/lib/server/proxy/errors';
 import { getResponseHeaders, prepareProxyHeaders } from '@/lib/server/proxy/headers';
 
 export interface EndInfo {
@@ -12,108 +10,65 @@ export interface EndInfo {
 interface TargetOptions {
   targetUrl: URL | string;
   method?: string;
-  timeout?: number;
   authorization?: string;
   onEnd?: (info: EndInfo) => void;
 }
 
 export const handleProxyRequest = async (
   req: Request,
-  { targetUrl, method = 'GET', timeout = 0, authorization, onEnd }: TargetOptions,
+  { targetUrl, method = req.method, authorization, onEnd }: TargetOptions,
 ): Promise<Response> => {
-  const url = typeof targetUrl === 'string' ? new URL(targetUrl) : targetUrl;
-  const request = url.protocol === 'https:' || url.protocol === 'wss:' ? https.request : http.request;
-  const requestHeaders = prepareProxyHeaders(url, req, authorization);
-
   const start = performance.now();
+  const options: RequestInit & { duplex: 'half' } = {
+    method,
+    headers: prepareProxyHeaders(req, authorization),
+    body: req.body,
+    duplex: 'half',
+    signal: req.signal,
+    redirect: 'manual',
+    cache: 'no-store',
+  };
 
-  const res = await getProxyResponse(request, req, method, url, requestHeaders, req.signal, timeout);
+  let response: Response;
 
-  const headers = getResponseHeaders(res);
+  try {
+    response = await fetch(targetUrl, options);
+  } catch (error) {
+    const duration = Math.round(performance.now() - start);
 
-  let bytes = 0; // Counter for bytes proxied.
-
-  return new Response(
-    new ReadableStream({
-      async start(controller) {
-        res.on('data', (chunk) => {
-          bytes += chunk.length;
-          controller.enqueue(chunk);
-        });
-
-        res.once('end', () => {
-          controller.close();
-          onEnd?.({ bytes, duration: getDuration(start), status: res.statusCode });
-        });
-
-        res.once('error', (error) => {
-          controller.error(error);
-        });
-
-        res.resume(); // Ensure the stream is not paused.
-      },
-    }),
-    {
-      status: res.statusCode,
-      headers,
-      statusText: res.statusMessage,
-    },
-  );
-};
-
-const getProxyResponse = async (
-  request: typeof http.request | typeof https.request,
-  req: Request,
-  method: string,
-  url: URL,
-  headers: OutgoingHttpHeaders,
-  abortSignal: AbortSignal,
-  timeout: number,
-): Promise<IncomingMessage> => {
-  const start = performance.now();
-
-  return new Promise<IncomingMessage>((resolve, reject) => {
-    const proxyReq = request(url, { method, headers, timeout }, resolve);
-
-    if (req.body !== null) {
-      // Copy request body to proxy request.
-      writeStream(proxyReq, req.body);
-    } else {
-      proxyReq.end();
+    if (req.signal.aborted) {
+      throw new AbortError('Request aborted by client', duration);
     }
 
-    abortSignal.addEventListener('abort', () => {
-      proxyReq.destroy();
-      reject(new AbortError('Request aborted by client', getDuration(start)));
-    });
-
-    proxyReq.once('timeout', () => {
-      proxyReq.destroy();
-      const duration = getDuration(start);
-      reject(new TimeoutError(`Request timed out after ${duration} ms`, duration, timeout));
-    });
-
-    proxyReq.once('error', (error) => {
-      reject(new ProxyError(`Proxy error: ${error.message}`, getDuration(start), error));
-    });
-  });
-};
-
-const writeStream = async (proxyReq: http.ClientRequest, body: ReadableStream<Uint8Array>) => {
-  const reader = body.getReader();
-
-  while (true) {
-    const { done, value } = await reader.read();
-
-    if (done) {
-      break;
-    }
-
-    proxyReq.write(value);
+    const cause = error instanceof Error ? error : new Error('Unknown upstream error', { cause: error });
+    throw new ProxyError(`Proxy error: ${cause.message}`, duration, cause);
   }
 
-  const { value } = await reader.read();
-  proxyReq.end(value);
-};
+  let bytes = 0;
+  const complete = () =>
+    onEnd?.({
+      bytes,
+      duration: Math.round(performance.now() - start),
+      status: response.status,
+    });
+  const body =
+    response.body?.pipeThrough(
+      new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, output) {
+          bytes += chunk.byteLength;
+          output.enqueue(chunk);
+        },
+        flush: complete,
+      }),
+    ) ?? null;
 
-const getDuration = (start: number) => Math.round(performance.now() - start);
+  if (body === null) {
+    complete();
+  }
+
+  return new Response(body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: getResponseHeaders(response),
+  });
+};

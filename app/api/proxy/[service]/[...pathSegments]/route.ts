@@ -6,7 +6,7 @@ import { formatBytes } from '@/lib/format-bytes';
 import { getLogger } from '@/lib/logger';
 import { SERVICE_URLS } from '@/lib/server/api';
 import { getOboToken } from '@/lib/server/get-obo-token';
-import { AbortError, ProxyError, TimeoutError } from '@/lib/server/proxy/errors';
+import { AbortError, ProxyError } from '@/lib/server/proxy/errors';
 import { type EndInfo, handleProxyRequest } from '@/lib/server/proxy/proxy';
 import { recordSpanError } from '@/lib/tracing';
 
@@ -53,7 +53,7 @@ const handler = async (
         );
       };
 
-      return handleProxyRequest(req, { targetUrl: url, authorization, onEnd });
+      return await handleProxyRequest(req, { targetUrl: url, method: req.method, authorization, onEnd });
     } catch (error) {
       recordSpanError(span, error);
       span.end();
@@ -65,15 +65,6 @@ const handler = async (
         });
 
         return new Response(JSON.stringify({ message: 'Request aborted by client' }), { status: 499 });
-      }
-
-      if (error instanceof TimeoutError) {
-        log.warn(`Request timed out: ${error.message}`, {
-          duration: error.duration,
-          timeout: error.timeout,
-        });
-
-        return new Response(JSON.stringify({ message: 'Upstream request timed out' }), { status: 504 });
       }
 
       if (error instanceof ProxyError) {
