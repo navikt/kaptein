@@ -1,5 +1,8 @@
-import { Tag, type TagProps } from '@navikt/ds-react';
-import { Sakstype } from '@/lib/types';
+'use client';
+
+import { Skeleton, Tag, type TagProps } from '@navikt/ds-react';
+import { useClientKodeverkFetch } from '@/lib/client/use-client-fetch';
+import { type IKodeverkSimpleValue, Sakstype } from '@/lib/types';
 
 const SAKSTYPE_TO_TAG_VARIANT: Record<Sakstype, TagProps['variant']> = {
   [Sakstype.KLAGE]: 'alt1-filled',
@@ -25,8 +28,30 @@ interface Props extends Omit<TagProps, 'variant' | 'children'> {
   type: Sakstype;
 }
 
-export const TypeTag = ({ type, size = 'small' }: Props) => (
-  <Tag variant={SAKSTYPE_TO_TAG_VARIANT[type]} size={size}>
-    {SAKSTYPE_TO_LABEL[type]}
-  </Tag>
-);
+export const TypeTag = ({ type, size = 'small' }: Props) => {
+  const {
+    data: sakstyper,
+    error,
+    isLoading,
+  } = useClientKodeverkFetch<IKodeverkSimpleValue<Sakstype>[]>('/kodeverk/sakstyper');
+
+  if (error !== null) {
+    throw new Error(error);
+  }
+
+  if (isLoading) {
+    return <Skeleton width="100px" height="40px" className="inline-block" />;
+  }
+
+  const sakstype = sakstyper.find(({ id }) => id === type);
+
+  if (sakstype === undefined) {
+    throw new Error(`Sakstype ${type} not found in kodeverk`);
+  }
+
+  return (
+    <Tag data-color={SAKSTYPE_TO_TAG_VARIANT[type]} variant="strong" size={size}>
+      {sakstype.navn}
+    </Tag>
+  );
+};
