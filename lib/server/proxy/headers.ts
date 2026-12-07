@@ -1,39 +1,43 @@
-import type { IncomingMessage, OutgoingHttpHeaders } from 'node:http';
-
-export const prepareProxyHeaders = ({ host }: URL, req: Request, authorization?: string): OutgoingHttpHeaders => {
-  const headers: OutgoingHttpHeaders = { host };
-
-  const incomingHeaders = req.headers.entries();
-
-  for (const [key, value] of incomingHeaders) {
-    if (key.toLowerCase() === 'host') {
-      continue;
-    }
-
-    headers[key] = value;
-  }
+export const prepareProxyHeaders = (req: Request, authorization?: string): Headers => {
+  const headers = new Headers(req.headers);
+  removeHopByHopHeaders(headers);
+  headers.delete('host');
 
   if (authorization !== undefined) {
-    headers.authorization = authorization;
+    headers.set('authorization', authorization);
   }
 
   return headers;
 };
 
-export const getResponseHeaders = (res: IncomingMessage): Headers => {
-  const headers = new Headers();
+export const getResponseHeaders = (res: Response): Headers => {
+  const headers = new Headers(res.headers);
+  removeHopByHopHeaders(headers);
+  headers.delete('content-encoding');
+  headers.delete('content-length');
 
-  for (const [key, value] of Object.entries(res.headers)) {
-    if (value === undefined) {
-      continue;
-    }
+  return headers;
+};
 
-    if (Array.isArray(value)) {
-      headers.set(key, value.join(','));
-    } else {
-      headers.set(key, value);
+const removeHopByHopHeaders = (headers: Headers) => {
+  const connection = headers.get('connection');
+
+  if (connection !== null) {
+    for (const name of connection.split(',')) {
+      headers.delete(name.trim());
     }
   }
 
-  return headers;
+  for (const name of [
+    'connection',
+    'keep-alive',
+    'proxy-authenticate',
+    'proxy-authorization',
+    'te',
+    'trailer',
+    'transfer-encoding',
+    'upgrade',
+  ]) {
+    headers.delete(name);
+  }
 };

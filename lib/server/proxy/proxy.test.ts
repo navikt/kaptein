@@ -1,8 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from 'bun:test';
-import { ProxyError, TimeoutError } from '@/lib/server/proxy/errors';
+import { gzipSync } from 'node:zlib';
+import { ProxyError } from '@/lib/server/proxy/errors';
 import { type EndInfo, handleProxyRequest } from '@/lib/server/proxy/proxy';
-
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const REMOTE_URL = new URL('http://localhost:2345');
 const PROXY_URL = new URL('http://localhost:3456');
@@ -29,6 +28,18 @@ describe('Proxy Server', () => {
     expect(handlerFn).toHaveBeenCalled();
   });
 
+  test('should decode gzip and remove stale response headers', async () => {
+    const response = await handleProxyRequest(new Request(PROXY_URL, { headers: { 'accept-encoding': 'gzip' } }), {
+      targetUrl: new URL('/compressed', REMOTE_URL),
+    });
+
+    expect(response.headers.has('content-encoding')).toBe(false);
+    expect(response.headers.has('content-length')).toBe(false);
+    expect(response.headers.has('transfer-encoding')).toBe(false);
+    expect(await response.json()).toEqual({ message: 'Hello from remote server!' });
+    expect(handlerFn.mock.calls[0]?.[0].get('accept-encoding')).toBe('gzip');
+  });
+
   test('should proxy POST JSON requests', async () => {
     const response = await fetch(`${PROXY_URL}/test`, {
       method: 'POST',
@@ -53,21 +64,6 @@ describe('Proxy Server', () => {
     const response = await fetch(`${PROXY_URL}/not-found`, { method: 'GET' });
 
     expect(response.status).toBe(404);
-    expect(handlerFn).toHaveBeenCalled();
-  });
-
-  test('should handle proxy timeouts when set', async () => {
-    const delay = 20;
-    const timeout = 10;
-
-    expect.assertions(2);
-
-    const res = await fetch(`${PROXY_URL}/test`, {
-      method: 'GET',
-      headers: { 'x-delay': delay.toString(10), 'x-timeout': timeout.toString(10) },
-    });
-
-    expect(res.status).toBe(504);
     expect(handlerFn).toHaveBeenCalled();
   });
 
@@ -149,16 +145,18 @@ describe('Proxy Server', () => {
         // Call the handler function to simulate processing
         handlerFn(req.headers, req.body);
 
-        const delayHeader = req.headers.get('x-delay');
-        const parsedDelayHeader = delayHeader === null ? 0 : Number.parseInt(delayHeader, 10);
-        const delayInMs = Number.isNaN(parsedDelayHeader) ? 0 : parsedDelayHeader;
-
-        if (delayInMs > 0) {
-          await delay(delayInMs); // Simulate processing delay
-        }
-
         // Handle regular HTTP requests
         switch (url.pathname) {
+          case '/compressed': {
+            const compressed = gzipSync(JSON.stringify({ message: 'Hello from remote server!' }));
+            return new Response(compressed, {
+              headers: {
+                'content-type': 'application/json',
+                'content-encoding': 'gzip',
+                'content-length': compressed.byteLength.toString(),
+              },
+            });
+          }
           case '/test': {
             return new Response(JSON.stringify({ message: 'Hello from remote server!' }), {
               status: 200,
@@ -170,7 +168,6 @@ describe('Proxy Server', () => {
               new ReadableStream({
                 start(controller) {
                   let count = 0;
-
                   const interval = setInterval(() => {
                     count += 1;
                     controller.enqueue(`event: test\ndata: ${count}\n\n`);
@@ -213,22 +210,13 @@ describe('Proxy Server', () => {
         const onEnd = ({ bytes, duration }: EndInfo) =>
           console.info(`Proxy server: Proxied ${bytes} bytes in ${duration.toFixed(2)} ms`);
 
-        const timeoutHeader = req.headers.get('x-timeout');
-        const parsedTimeoutHeader = timeoutHeader === null ? 0 : Number.parseInt(timeoutHeader, 10);
-        const timeout = Number.isNaN(parsedTimeoutHeader) ? 0 : parsedTimeoutHeader;
-
         try {
           return await handleProxyRequest(req, {
             targetUrl: url,
             method: req.method,
-            timeout,
             onEnd,
           });
         } catch (error) {
-          if (error instanceof TimeoutError) {
-            return new Response(JSON.stringify({ message: 'Upstream request timed out' }), { status: 504 });
-          }
-
           if (error instanceof ProxyError) {
             return new Response(JSON.stringify({ message: 'Upstream request failed', details: error.message }), {
               status: 502,
