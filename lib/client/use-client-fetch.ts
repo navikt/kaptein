@@ -7,6 +7,9 @@ import { ClientCache, cacheEventTargetData, cacheEventTargetError } from '@/lib/
 export const useClientKapteinApiFetch = <T>(pathname: string, options?: RequestInit): Response<T> =>
   useClientProxyFetch<T>(AppName.KAPTEIN_API, pathname, options);
 
+export const useClientKodeverkFetch = <T>(pathname: string, options?: RequestInit): Response<T> =>
+  useClientProxyFetch<T>(AppName.KLAGE_KODEVERK, pathname, options);
+
 const useClientProxyFetch = <T>(api: AppName, pathname: string, options?: RequestInit): Response<T> =>
   useClientFetch<T>(`/api/proxy/${api}${pathname}`, options);
 
