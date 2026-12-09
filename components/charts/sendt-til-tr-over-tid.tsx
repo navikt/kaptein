@@ -13,6 +13,7 @@ import { ISO_DATE_FORMAT } from '@/lib/date';
 import { EChart } from '@/lib/echarts/echarts';
 import { formatPercent } from '@/lib/format';
 import {
+  type AnkeAfter2027Ferdigstilt,
   type AnkeFerdigstilt,
   type Avsluttet,
   type IKodeverkSimpleValue,
@@ -40,7 +41,7 @@ const SENDT_TIL_TR_UTFALL: Utfall[] = [
 ];
 
 interface Props {
-  ferdigstilte: AnkeFerdigstilt[];
+  ferdigstilte: (AnkeFerdigstilt | AnkeAfter2027Ferdigstilt)[];
   title: string;
   helpText?: ReactNode;
   utfall: IKodeverkSimpleValue<Utfall | SakITRUtfall>[];

@@ -27,10 +27,18 @@ import { useClientKapteinApiFetch } from '@/lib/client/use-client-fetch';
 import { useRelevantPåVentReasons } from '@/lib/hooks/use-relevant-på-vent-reasons';
 import { useKaSakstyperFilter, useTildelingFilter } from '@/lib/query-state/query-state';
 import {
+  type AnkeAfter2027Ledig,
+  type AnkeAfter2027Tildelt,
   type AnkeLedig,
+  type AnkerAfter2027LedigeResponse,
+  type AnkerAfter2027TildelteResponse,
   type AnkerLedigeResponse,
   type AnkerTildelteResponse,
   type AnkeTildelt,
+  type BegjæringOmGjenopptakAfter2027Ledig,
+  type BegjæringOmGjenopptakAfter2027LedigeResponse,
+  type BegjæringOmGjenopptakAfter2027Tildelt,
+  type BegjæringOmGjenopptakAfter2027TildelteResponse,
   type BegjæringOmGjenopptakLedig,
   type BegjæringOmGjenopptakLedigeResponse,
   type BegjæringOmGjenopptakTildelt,
@@ -61,6 +69,7 @@ interface KodeverkProps {
   sakstyperToPåVentReasons: SakstypeToPåVentReasons[];
 }
 
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: ¯\_(ツ)_/¯
 export const Behandlinger = (kodeverk: KodeverkProps) => {
   const {
     data: klagerLedige,
@@ -112,6 +121,30 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
     isLoading: isLoadingTildelteGb,
     error: errorTildelteGb,
   } = useClientKapteinApiFetch<BegjæringOmGjenopptakTildelteResponse>('/begjaeringer-om-gjenopptak/tildelte');
+  const {
+    data: ankerAfter2027Ledige,
+    error: ankerAfter2027LedigeError,
+    isLoading: ankerAfter2027LedigeLoading,
+  } = useClientKapteinApiFetch<AnkerAfter2027LedigeResponse>('/anker-etter-2027/ledige');
+  const {
+    data: ankerAfter2027Tildelte,
+    error: ankerAfter2027TildelteError,
+    isLoading: ankerAfter2027TildelteLoading,
+  } = useClientKapteinApiFetch<AnkerAfter2027TildelteResponse>('/anker-etter-2027/tildelte');
+  const {
+    data: ledigeGbAfter2027,
+    isLoading: isLoadingLedigeGbAfter2027,
+    error: errorLedigeGbAfter2027,
+  } = useClientKapteinApiFetch<BegjæringOmGjenopptakAfter2027LedigeResponse>(
+    '/begjaeringer-om-gjenopptak-etter-2027/ledige',
+  );
+  const {
+    data: tildelteGbAfter2027,
+    isLoading: isLoadingTildelteGbAfter2027,
+    error: errorTildelteGbAfter2027,
+  } = useClientKapteinApiFetch<BegjæringOmGjenopptakAfter2027TildelteResponse>(
+    '/begjaeringer-om-gjenopptak-etter-2027/tildelte',
+  );
 
   if (
     klagerLedigeLoading ||
@@ -123,7 +156,11 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
     omgjøringskravLedigeLoading ||
     omgjøringskravTildelteLoading ||
     isLoadingLedigeGb ||
-    isLoadingTildelteGb
+    isLoadingTildelteGb ||
+    ankerAfter2027LedigeLoading ||
+    ankerAfter2027TildelteLoading ||
+    isLoadingLedigeGbAfter2027 ||
+    isLoadingTildelteGbAfter2027
   ) {
     return <Skeleton />;
   }
@@ -138,7 +175,11 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
     omgjøringskravLedigeError !== null ||
     omgjøringskravTildelteError !== null ||
     errorLedigeGb !== null ||
-    errorTildelteGb !== null
+    errorTildelteGb !== null ||
+    ankerAfter2027LedigeError !== null ||
+    ankerAfter2027TildelteError !== null ||
+    errorLedigeGbAfter2027 !== null ||
+    errorTildelteGbAfter2027 !== null
   ) {
     return (
       <LoadingError title="Feil ved lasting av data">
@@ -153,6 +194,10 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
           {omgjøringskravTildelteError === null ? null : <List.Item>{omgjøringskravTildelteError}</List.Item>}
           {errorLedigeGb === null ? null : <List.Item>{errorLedigeGb}</List.Item>}
           {errorTildelteGb === null ? null : <List.Item>{errorTildelteGb}</List.Item>}
+          {ankerAfter2027LedigeError === null ? null : <List.Item>{ankerAfter2027LedigeError}</List.Item>}
+          {ankerAfter2027TildelteError === null ? null : <List.Item>{ankerAfter2027TildelteError}</List.Item>}
+          {errorLedigeGbAfter2027 === null ? null : <List.Item>{errorLedigeGbAfter2027}</List.Item>}
+          {errorTildelteGbAfter2027 === null ? null : <List.Item>{errorTildelteGbAfter2027}</List.Item>}
         </List>
       </LoadingError>
     );
@@ -170,6 +215,10 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
       omgjøringskravTildelte={omgjøringskravTildelte.behandlinger}
       gbLedige={ledigeGb.behandlinger}
       gbTildelte={tildelteGb.behandlinger}
+      ankerAfter2027Ledige={ankerAfter2027Ledige.behandlinger}
+      ankerAfter2027Tildelte={ankerAfter2027Tildelte.behandlinger}
+      gbAfter2027Ledige={ledigeGbAfter2027.behandlinger}
+      gbAfter2027Tildelte={tildelteGbAfter2027.behandlinger}
       {...kodeverk}
     />
   );
@@ -186,6 +235,10 @@ interface Props {
   omgjøringskravTildelte: OmgjøringskravTildelt[];
   gbLedige: BegjæringOmGjenopptakLedig[];
   gbTildelte: BegjæringOmGjenopptakTildelt[];
+  ankerAfter2027Ledige: AnkeAfter2027Ledig[];
+  ankerAfter2027Tildelte: AnkeAfter2027Tildelt[];
+  gbAfter2027Ledige: BegjæringOmGjenopptakAfter2027Ledig[];
+  gbAfter2027Tildelte: BegjæringOmGjenopptakAfter2027Tildelt[];
 }
 
 const BehandlingerData = ({
@@ -199,6 +252,10 @@ const BehandlingerData = ({
   omgjøringskravTildelte,
   gbLedige,
   gbTildelte,
+  ankerAfter2027Ledige,
+  ankerAfter2027Tildelte,
+  gbAfter2027Ledige,
+  gbAfter2027Tildelte,
   sakstyper,
   ytelser,
   klageenheter,
@@ -216,21 +273,64 @@ const BehandlingerData = ({
   const showsAlle = tildelingFilter === TildelingFilter.ALL;
 
   const tildelte = useMemo(
-    () => [...klagerTildelte, ...ankerTildelte, ...betongTildelte, ...omgjøringskravTildelte, ...gbTildelte],
-    [ankerTildelte, betongTildelte, klagerTildelte, omgjøringskravTildelte, gbTildelte],
+    () => [
+      ...klagerTildelte,
+      ...ankerTildelte,
+      ...betongTildelte,
+      ...omgjøringskravTildelte,
+      ...gbTildelte,
+      ...ankerAfter2027Tildelte,
+      ...gbAfter2027Tildelte,
+    ],
+    [
+      ankerTildelte,
+      betongTildelte,
+      klagerTildelte,
+      omgjøringskravTildelte,
+      gbTildelte,
+      ankerAfter2027Tildelte,
+      gbAfter2027Tildelte,
+    ],
   );
 
   const behandlinger = useMemo(() => {
     if (tildelingFilter === TildelingFilter.LEDIGE) {
-      return [...klagerLedige, ...ankerLedige, ...betongLedige, ...omgjøringskravLedige, ...gbLedige];
+      return [
+        ...klagerLedige,
+        ...ankerLedige,
+        ...betongLedige,
+        ...omgjøringskravLedige,
+        ...gbLedige,
+        ...ankerAfter2027Ledige,
+        ...gbAfter2027Ledige,
+      ];
     }
 
     if (tildelingFilter === TildelingFilter.TILDELTE) {
       return tildelte;
     }
 
-    return [...klagerLedige, ...ankerLedige, ...betongLedige, ...omgjøringskravLedige, ...gbLedige, ...tildelte];
-  }, [tildelingFilter, klagerLedige, ankerLedige, betongLedige, omgjøringskravLedige, gbLedige, tildelte]);
+    return [
+      ...klagerLedige,
+      ...ankerLedige,
+      ...betongLedige,
+      ...omgjøringskravLedige,
+      ...gbLedige,
+      ...ankerAfter2027Ledige,
+      ...gbAfter2027Ledige,
+      ...tildelte,
+    ];
+  }, [
+    tildelingFilter,
+    klagerLedige,
+    ankerLedige,
+    betongLedige,
+    omgjøringskravLedige,
+    gbLedige,
+    ankerAfter2027Ledige,
+    gbAfter2027Ledige,
+    tildelte,
+  ]);
 
   const filteredBehandlinger = useAktiveFiltered(behandlinger);
   const filteredTildelte = useAktiveFiltered(tildelte);

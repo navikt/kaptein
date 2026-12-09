@@ -19,12 +19,24 @@ import { TypeTag } from '@/components/type-tag/type-tag';
 import { useClientKapteinApiFetch } from '@/lib/client/use-client-fetch';
 import { useTrUtfallFilter } from '@/lib/query-state/query-state';
 import {
+  type AnkeITRAfter2027Ferdigstilt,
+  type AnkeITRAfter2027Ledig,
+  type AnkeITRAfter2027Tildelt,
   type AnkeITRFerdigstilt,
   type AnkeITRLedig,
   type AnkeITRTildelt,
+  type AnkerITRAfter2027FerdigstilteResponse,
+  type AnkerITRAfter2027LedigeResponse,
+  type AnkerITRAfter2027TildelteResponse,
   type AnkerITRFerdigstilteResponse,
   type AnkerITRLedigeResponse,
   type AnkerITRTildelteResponse,
+  type BegjæringOmGjenopptakITRAfter2027Ferdigstilt,
+  type BegjæringOmGjenopptakITRAfter2027FerdigstilteResponse,
+  type BegjæringOmGjenopptakITRAfter2027Ledig,
+  type BegjæringOmGjenopptakITRAfter2027LedigeResponse,
+  type BegjæringOmGjenopptakITRAfter2027Tildelt,
+  type BegjæringOmGjenopptakITRAfter2027TildelteResponse,
   type BegjæringOmGjenopptakITRFerdigstilt,
   type BegjæringOmGjenopptakITRFerdigstilteResponse,
   type BegjæringOmGjenopptakITRLedig,
@@ -80,6 +92,42 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
   } = useClientKapteinApiFetch<BegjæringOmGjenopptakITRFerdigstilteResponse>(
     '/begjaeringer-om-gjenopptak-i-tr/ferdigstilte',
   );
+  const {
+    data: ledigeAnkerAfter2027,
+    isLoading: isLoadingLedigeAnkerAfter2027,
+    error: errorLedigeAnkerAfter2027,
+  } = useClientKapteinApiFetch<AnkerITRAfter2027LedigeResponse>('/anker-i-tr-etter-2027/ledige');
+  const {
+    data: tildelteAnkerAfter2027,
+    isLoading: isLoadingTildelteAnkerAfter2027,
+    error: errorTildelteAnkerAfter2027,
+  } = useClientKapteinApiFetch<AnkerITRAfter2027TildelteResponse>('/anker-i-tr-etter-2027/tildelte');
+  const {
+    data: ferdigstilteAnkerAfter2027,
+    isLoading: isLoadingFerdigstilteAnkerAfter2027,
+    error: errorFerdigstilteAnkerAfter2027,
+  } = useClientKapteinApiFetch<AnkerITRAfter2027FerdigstilteResponse>('/anker-i-tr-etter-2027/ferdigstilte');
+  const {
+    data: ledigeGbAfter2027,
+    isLoading: isLoadingLedigeGbAfter2027,
+    error: errorLedigeGbAfter2027,
+  } = useClientKapteinApiFetch<BegjæringOmGjenopptakITRAfter2027LedigeResponse>(
+    '/begjaeringer-om-gjenopptak-i-tr-etter-2027/ledige',
+  );
+  const {
+    data: tildelteGbAfter2027,
+    isLoading: isLoadingTildelteGbAfter2027,
+    error: errorTildelteGbAfter2027,
+  } = useClientKapteinApiFetch<BegjæringOmGjenopptakITRAfter2027TildelteResponse>(
+    '/begjaeringer-om-gjenopptak-i-tr-etter-2027/tildelte',
+  );
+  const {
+    data: ferdigstilteGbAfter2027,
+    isLoading: isLoadingFerdigstilteGbAfter2027,
+    error: errorFerdigstilteGbAfter2027,
+  } = useClientKapteinApiFetch<BegjæringOmGjenopptakITRAfter2027FerdigstilteResponse>(
+    '/begjaeringer-om-gjenopptak-i-tr-etter-2027/ferdigstilte',
+  );
 
   if (
     isLoadingFerdigstilteAnker ||
@@ -87,7 +135,13 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
     isLoadingTildelteAnker ||
     isLoadingFerdigstilteGb ||
     isLoadingLedigeGb ||
-    isLoadingTildelteGb
+    isLoadingTildelteGb ||
+    isLoadingLedigeAnkerAfter2027 ||
+    isLoadingTildelteAnkerAfter2027 ||
+    isLoadingFerdigstilteAnkerAfter2027 ||
+    isLoadingLedigeGbAfter2027 ||
+    isLoadingTildelteGbAfter2027 ||
+    isLoadingFerdigstilteGbAfter2027
   ) {
     return <Skeleton />;
   }
@@ -116,6 +170,30 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
     return <LoadingError title={`Feil ved lasting av data: ${errorFerdigstilteGb}`} />;
   }
 
+  if (errorLedigeAnkerAfter2027 !== null) {
+    return <LoadingError title={`Feil ved lasting av data: ${errorLedigeAnkerAfter2027}`} />;
+  }
+
+  if (errorTildelteAnkerAfter2027 !== null) {
+    return <LoadingError title={`Feil ved lasting av data: ${errorTildelteAnkerAfter2027}`} />;
+  }
+
+  if (errorFerdigstilteAnkerAfter2027 !== null) {
+    return <LoadingError title={`Feil ved lasting av data: ${errorFerdigstilteAnkerAfter2027}`} />;
+  }
+
+  if (errorLedigeGbAfter2027 !== null) {
+    return <LoadingError title={`Feil ved lasting av data: ${errorLedigeGbAfter2027}`} />;
+  }
+
+  if (errorTildelteGbAfter2027 !== null) {
+    return <LoadingError title={`Feil ved lasting av data: ${errorTildelteGbAfter2027}`} />;
+  }
+
+  if (errorFerdigstilteGbAfter2027 !== null) {
+    return <LoadingError title={`Feil ved lasting av data: ${errorFerdigstilteGbAfter2027}`} />;
+  }
+
   return (
     <BehandlingerData
       {...kodeverk}
@@ -125,6 +203,12 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
       ledigeGb={ledigeGb.behandlinger}
       tildelteGb={tildelteGb.behandlinger}
       ferdigstilteGb={ferdigstilteGb.behandlinger}
+      ledigeAnkerAfter2027={ledigeAnkerAfter2027.behandlinger}
+      tildelteAnkerAfter2027={tildelteAnkerAfter2027.behandlinger}
+      ferdigstilteAnkerAfter2027={ferdigstilteAnkerAfter2027.behandlinger}
+      ledigeGbAfter2027={ledigeGbAfter2027.behandlinger}
+      tildelteGbAfter2027={tildelteGbAfter2027.behandlinger}
+      ferdigstilteGbAfter2027={ferdigstilteGbAfter2027.behandlinger}
     />
   );
 };
@@ -136,6 +220,12 @@ interface DataProps extends KodeverkProps {
   ledigeGb: BegjæringOmGjenopptakITRLedig[];
   tildelteGb: BegjæringOmGjenopptakITRTildelt[];
   ferdigstilteGb: BegjæringOmGjenopptakITRFerdigstilt[];
+  ledigeAnkerAfter2027: AnkeITRAfter2027Ledig[];
+  tildelteAnkerAfter2027: AnkeITRAfter2027Tildelt[];
+  ferdigstilteAnkerAfter2027: AnkeITRAfter2027Ferdigstilt[];
+  ledigeGbAfter2027: BegjæringOmGjenopptakITRAfter2027Ledig[];
+  tildelteGbAfter2027: BegjæringOmGjenopptakITRAfter2027Tildelt[];
+  ferdigstilteGbAfter2027: BegjæringOmGjenopptakITRAfter2027Ferdigstilt[];
 }
 
 const BehandlingerData = ({
@@ -145,15 +235,37 @@ const BehandlingerData = ({
   ledigeGb,
   tildelteGb,
   ferdigstilteGb,
+  ledigeAnkerAfter2027,
+  tildelteAnkerAfter2027,
+  ferdigstilteAnkerAfter2027,
+  ledigeGbAfter2027,
+  tildelteGbAfter2027,
+  ferdigstilteGbAfter2027,
   ytelser,
   klageenheter,
   registreringshjemlerMap,
   utfall,
 }: DataProps) => {
-  const baseFilteredFerdigstilte = useSakITRFilter(useUtfallFilter([...ferdigstilteAnker, ...ferdigstilteGb]));
+  const baseFilteredFerdigstilte = useSakITRFilter(
+    useUtfallFilter([
+      ...ferdigstilteAnker,
+      ...ferdigstilteGb,
+      ...ferdigstilteAnkerAfter2027,
+      ...ferdigstilteGbAfter2027,
+    ]),
+  );
   const ferdigstilteInPeriod = useFerdigstiltInPeriod(baseFilteredFerdigstilte);
   const sentInPeriodFerdigstilte = useSentInPeriod(baseFilteredFerdigstilte);
-  const uferdige = [...ledigeAnker, ...tildelteAnker, ...ledigeGb, ...tildelteGb];
+  const uferdige = [
+    ...ledigeAnker,
+    ...tildelteAnker,
+    ...ledigeGb,
+    ...tildelteGb,
+    ...ledigeAnkerAfter2027,
+    ...tildelteAnkerAfter2027,
+    ...ledigeGbAfter2027,
+    ...tildelteGbAfter2027,
+  ];
   const baseFilteredUferdige = useSakITRFilter(uferdige);
   const sentInPeriodUferdige = useSentInPeriod(baseFilteredUferdige);
   const relevantYtelser = useRelevantYtelser(ferdigstilteInPeriod, ytelser);
