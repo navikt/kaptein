@@ -15,29 +15,23 @@ interface Props {
   sakstyper: IKodeverkSimpleValue<Sakstype>[];
 }
 
-type Data = { value: number; name: string; itemStyle: { color: string } };
-
 export const SakerPerSakstype = ({ title, description, behandlinger, sakstyper }: Props) => {
   const theme = useAppTheme();
 
   const data = useMemo(() => {
-    const map = behandlinger.reduce<Map<Sakstype, Data>>((acc, curr) => {
-      const existing = acc.get(curr.typeId);
+    const counts = new Map<Sakstype, number>(sakstyper.map(({ id }) => [id, 0]));
 
-      if (existing) {
-        existing.value += 1;
-      } else {
-        acc.set(curr.typeId, {
-          name: sakstyper.find((s) => s.id === curr.typeId)?.navn ?? (curr.typeId || curr.typeId),
-          value: 1,
-          itemStyle: { color: getSakstypePieChartColor(curr.typeId, theme) },
-        });
-      }
+    for (const { typeId } of behandlinger) {
+      counts.set(typeId, (counts.get(typeId) ?? 0) + 1);
+    }
 
-      return acc;
-    }, new Map());
-
-    return Object.values(Object.fromEntries(map));
+    return Array.from(counts)
+      .filter(([, value]) => value > 0)
+      .map(([id, value]) => ({
+        value,
+        name: sakstyper.find((s) => s.id === id)?.navn ?? id,
+        itemStyle: { color: getSakstypePieChartColor(id, theme) },
+      }));
   }, [behandlinger, sakstyper, theme]);
 
   if (behandlinger.length === 0) {
