@@ -14,6 +14,7 @@ import {
   useYtelserFilter,
   useYtelsesgrupperFilter,
 } from '@/lib/query-state/query-state';
+import { sortSakstype } from '@/lib/sort-sakstype';
 import type { IKodeverkSimpleValue, RegistreringshjemlerMap, Sakstype } from '@/lib/types';
 import { YTELSESGRUPPE_KODEVERK } from '@/lib/types/ytelsesgrupper';
 
@@ -60,14 +61,14 @@ export const ActiveFilters = ({
       )}
       {sakstyperKodeverk === undefined ? null : isTr ? (
         <Group<Sakstype>
-          values={trSakstyper}
+          values={trSakstyper.toSorted(sortSakstype)}
           setValues={setTrSakstyper}
           getName={getKodeverkName(sakstyperKodeverk)}
           color="success"
         />
       ) : (
         <Group
-          values={kaSakstyper}
+          values={kaSakstyper.toSorted(sortSakstype)}
           setValues={setKaSakstyper}
           getName={getKodeverkName(sakstyperKodeverk)}
           color="success"
