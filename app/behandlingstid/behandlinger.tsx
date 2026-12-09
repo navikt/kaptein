@@ -25,9 +25,13 @@ import { ChartsWrapper } from '@/components/charts-wrapper/charts-wrapper';
 import { useClientKapteinApiFetch } from '@/lib/client/use-client-fetch';
 import { ISO_DATE_FORMAT, PRETTY_DATE_FORMAT } from '@/lib/date';
 import type {
+  AnkeAfter2027Ferdigstilt,
   AnkeFerdigstilt,
+  AnkerAfter2027FerdigstilteResponse,
   Avsluttet,
   BaseBehandling,
+  BegjæringOmGjenopptakAfter2027Ferdigstilt,
+  BegjæringOmGjenopptakAfter2027FerdigstilteResponse,
   BegjæringOmGjenopptakFerdigstilt,
   BegjæringOmGjenopptakFerdigstilteResponse,
   BetongFerdigstilt,
@@ -67,13 +71,27 @@ export const Behandlinger = () => {
     isLoading: isLoadingFerdigstilteGb,
     error: errorFerdigstilteGb,
   } = useClientKapteinApiFetch<BegjæringOmGjenopptakFerdigstilteResponse>('/begjaeringer-om-gjenopptak/ferdigstilte');
+  const {
+    data: ankerAfter2027,
+    isLoading: isLoadingAnkerAfter2027,
+    error: errorAnkerAfter2027,
+  } = useClientKapteinApiFetch<AnkerAfter2027FerdigstilteResponse>('/anker-etter-2027/ferdigstilte');
+  const {
+    data: ferdigstilteGbAfter2027,
+    isLoading: isLoadingFerdigstilteGbAfter2027,
+    error: errorFerdigstilteGbAfter2027,
+  } = useClientKapteinApiFetch<BegjæringOmGjenopptakAfter2027FerdigstilteResponse>(
+    '/begjaeringer-om-gjenopptak-etter-2027/ferdigstilte',
+  );
 
   if (
     isLoadingKlager ||
     isLoadingAnker ||
     betongFerdigstilteLoading ||
     omgjøringskravFerdigstilteLoading ||
-    isLoadingFerdigstilteGb
+    isLoadingFerdigstilteGb ||
+    isLoadingAnkerAfter2027 ||
+    isLoadingFerdigstilteGbAfter2027
   ) {
     return <Skeleton />;
   }
@@ -98,6 +116,14 @@ export const Behandlinger = () => {
     return <LoadingError title={`Feil ved lasting av data: ${errorFerdigstilteGb}`} />;
   }
 
+  if (errorAnkerAfter2027 !== null) {
+    return <LoadingError title={`Feil ved lasting av data: ${errorAnkerAfter2027}`} />;
+  }
+
+  if (errorFerdigstilteGbAfter2027 !== null) {
+    return <LoadingError title={`Feil ved lasting av data: ${errorFerdigstilteGbAfter2027}`} />;
+  }
+
   return (
     <BehandlingerData
       klager={klager.behandlinger}
@@ -105,6 +131,8 @@ export const Behandlinger = () => {
       betong={betongFerdigstilte.behandlinger}
       omgjøringskrav={omgjøringskravFerdigstilte.behandlinger}
       begjæringerOmGjenopptak={ferdigstilteGb.behandlinger}
+      ankerAfter2027={ankerAfter2027.behandlinger}
+      begjæringerOmGjenopptakAfter2027={ferdigstilteGbAfter2027.behandlinger}
     />
   );
 };
@@ -115,20 +143,34 @@ interface DataProps {
   betong: BetongFerdigstilt[];
   omgjøringskrav: OmgjøringskravFerdigstilt[];
   begjæringerOmGjenopptak: BegjæringOmGjenopptakFerdigstilt[];
+  ankerAfter2027: AnkeAfter2027Ferdigstilt[];
+  begjæringerOmGjenopptakAfter2027: BegjæringOmGjenopptakAfter2027Ferdigstilt[];
 }
 
-const BehandlingerData = ({ klager, anker, betong, omgjøringskrav, begjæringerOmGjenopptak }: DataProps) => {
+const BehandlingerData = ({
+  klager,
+  anker,
+  betong,
+  omgjøringskrav,
+  begjæringerOmGjenopptak,
+  ankerAfter2027,
+  begjæringerOmGjenopptakAfter2027,
+}: DataProps) => {
   const filteredKlager = useFerdigstilteInPeriod(klager);
   const filteredAnker = useFerdigstilteInPeriod(anker);
   const filteredBetong = useFerdigstilteInPeriod(betong);
   const filteredOmgjøringskrav = useFerdigstilteInPeriod(omgjøringskrav);
   const filteredBegjæringerOmGjenopptak = useFerdigstilteInPeriod(begjæringerOmGjenopptak);
+  const filteredAnkerAfter2027 = useFerdigstilteInPeriod(ankerAfter2027);
+  const filteredBegjæringerOmGjenopptakAfter2027 = useFerdigstilteInPeriod(begjæringerOmGjenopptakAfter2027);
   const behandlinger = [
     ...filteredKlager,
     ...filteredAnker,
     ...filteredBetong,
     ...filteredOmgjøringskrav,
     ...filteredBegjæringerOmGjenopptak,
+    ...filteredAnkerAfter2027,
+    ...filteredBegjæringerOmGjenopptakAfter2027,
   ];
 
   return (
