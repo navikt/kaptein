@@ -28,11 +28,17 @@ import { useClientKapteinApiFetch } from '@/lib/client/use-client-fetch';
 import { ISO_DATE_FORMAT, ISO_DATE_TIME_FORMAT, PRETTY_DATE_FORMAT } from '@/lib/date';
 import { useTildelingFilter } from '@/lib/query-state/query-state';
 import type {
+  AnkerAfter2027FerdigstilteResponse,
+  AnkerAfter2027LedigeResponse,
+  AnkerAfter2027TildelteResponse,
   AnkerFerdigstilteResponse,
   AnkerLedigeResponse,
   AnkerTildelteResponse,
   Avsluttet,
   BaseBehandling,
+  BegjæringOmGjenopptakAfter2027FerdigstilteResponse,
+  BegjæringOmGjenopptakAfter2027LedigeResponse,
+  BegjæringOmGjenopptakAfter2027TildelteResponse,
   BegjæringOmGjenopptakFerdigstilteResponse,
   BegjæringOmGjenopptakLedigeResponse,
   BegjæringOmGjenopptakTildelteResponse,
@@ -134,6 +140,42 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
     isLoading: isLoadingFerdigstilteGb,
     error: errorFerdigstilteGb,
   } = useClientKapteinApiFetch<BegjæringOmGjenopptakFerdigstilteResponse>('/begjaeringer-om-gjenopptak/ferdigstilte');
+  const {
+    data: ankerAfter2027Ledige,
+    error: ankerAfter2027LedigeError,
+    isLoading: ankerAfter2027LedigeLoading,
+  } = useClientKapteinApiFetch<AnkerAfter2027LedigeResponse>('/anker-etter-2027/ledige');
+  const {
+    data: ankerAfter2027Tildelte,
+    error: ankerAfter2027TildelteError,
+    isLoading: ankerAfter2027TildelteLoading,
+  } = useClientKapteinApiFetch<AnkerAfter2027TildelteResponse>('/anker-etter-2027/tildelte');
+  const {
+    data: ankerAfter2027Ferdigstilte,
+    isLoading: ankerAfter2027FerdigstilteLoading,
+    error: ankerAfter2027FerdigstilteError,
+  } = useClientKapteinApiFetch<AnkerAfter2027FerdigstilteResponse>('/anker-etter-2027/ferdigstilte');
+  const {
+    data: ledigeGbAfter2027,
+    isLoading: isLoadingLedigeGbAfter2027,
+    error: errorLedigeGbAfter2027,
+  } = useClientKapteinApiFetch<BegjæringOmGjenopptakAfter2027LedigeResponse>(
+    '/begjaeringer-om-gjenopptak-etter-2027/ledige',
+  );
+  const {
+    data: tildelteGbAfter2027,
+    isLoading: isLoadingTildelteGbAfter2027,
+    error: errorTildelteGbAfter2027,
+  } = useClientKapteinApiFetch<BegjæringOmGjenopptakAfter2027TildelteResponse>(
+    '/begjaeringer-om-gjenopptak-etter-2027/tildelte',
+  );
+  const {
+    data: ferdigstilteGbAfter2027,
+    isLoading: isLoadingFerdigstilteGbAfter2027,
+    error: errorFerdigstilteGbAfter2027,
+  } = useClientKapteinApiFetch<BegjæringOmGjenopptakAfter2027FerdigstilteResponse>(
+    '/begjaeringer-om-gjenopptak-etter-2027/ferdigstilte',
+  );
 
   if (
     klagerLedigeLoading ||
@@ -150,7 +192,13 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
     omgjøringskravFerdigstilteLoading ||
     isLoadingLedigeGb ||
     isLoadingTildelteGb ||
-    isLoadingFerdigstilteGb
+    isLoadingFerdigstilteGb ||
+    ankerAfter2027LedigeLoading ||
+    ankerAfter2027TildelteLoading ||
+    ankerAfter2027FerdigstilteLoading ||
+    isLoadingLedigeGbAfter2027 ||
+    isLoadingTildelteGbAfter2027 ||
+    isLoadingFerdigstilteGbAfter2027
   ) {
     return <SkeletonSaksstrøm />;
   }
@@ -170,7 +218,13 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
     omgjøringskravFerdigstilteError !== null ||
     errorLedigeGb !== null ||
     errorTildelteGb !== null ||
-    errorFerdigstilteGb !== null
+    errorFerdigstilteGb !== null ||
+    ankerAfter2027LedigeError !== null ||
+    ankerAfter2027TildelteError !== null ||
+    ankerAfter2027FerdigstilteError !== null ||
+    errorLedigeGbAfter2027 !== null ||
+    errorTildelteGbAfter2027 !== null ||
+    errorFerdigstilteGbAfter2027 !== null
   ) {
     return (
       <LoadingError title="Feil ved lasting av data">
@@ -190,6 +244,12 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
           {errorLedigeGb === null ? null : <List.Item>{errorLedigeGb}</List.Item>}
           {errorTildelteGb === null ? null : <List.Item>{errorTildelteGb}</List.Item>}
           {errorFerdigstilteGb === null ? null : <List.Item>{errorFerdigstilteGb}</List.Item>}
+          {ankerAfter2027LedigeError === null ? null : <List.Item>{ankerAfter2027LedigeError}</List.Item>}
+          {ankerAfter2027TildelteError === null ? null : <List.Item>{ankerAfter2027TildelteError}</List.Item>}
+          {ankerAfter2027FerdigstilteError === null ? null : <List.Item>{ankerAfter2027FerdigstilteError}</List.Item>}
+          {errorLedigeGbAfter2027 === null ? null : <List.Item>{errorLedigeGbAfter2027}</List.Item>}
+          {errorTildelteGbAfter2027 === null ? null : <List.Item>{errorTildelteGbAfter2027}</List.Item>}
+          {errorFerdigstilteGbAfter2027 === null ? null : <List.Item>{errorFerdigstilteGbAfter2027}</List.Item>}
         </List>
       </LoadingError>
     );
@@ -203,6 +263,8 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
         ...betongLedige.behandlinger,
         ...omgjøringskravLedige.behandlinger,
         ...ledigeGb.behandlinger,
+        ...ankerAfter2027Ledige.behandlinger,
+        ...ledigeGbAfter2027.behandlinger,
       ]}
       tildelte={[
         ...klagerTildelte.behandlinger,
@@ -210,6 +272,8 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
         ...betongTildelte.behandlinger,
         ...omgjøringskravTildelte.behandlinger,
         ...tildelteGb.behandlinger,
+        ...ankerAfter2027Tildelte.behandlinger,
+        ...tildelteGbAfter2027.behandlinger,
       ]}
       ferdigstilte={[
         ...klagerFerdigstilte.behandlinger,
@@ -217,6 +281,8 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
         ...betongFerdigstilte.behandlinger,
         ...omgjøringskravFerdigstilte.behandlinger,
         ...ferdigstilteGb.behandlinger,
+        ...ankerAfter2027Ferdigstilte.behandlinger,
+        ...ferdigstilteGbAfter2027.behandlinger,
       ]}
       {...kodeverk}
     />

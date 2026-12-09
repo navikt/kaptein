@@ -26,7 +26,11 @@ import { VarsletFristPerYtelse } from '@/components/charts/varslet-frist-per-yte
 import { ChartsWrapper } from '@/components/charts-wrapper/charts-wrapper';
 import { useClientKapteinApiFetch } from '@/lib/client/use-client-fetch';
 import type {
+  AnkeAfter2027Ferdigstilt,
   AnkeFerdigstilt,
+  AnkerAfter2027FerdigstilteResponse,
+  BegjæringOmGjenopptakAfter2027Ferdigstilt,
+  BegjæringOmGjenopptakAfter2027FerdigstilteResponse,
   BegjæringOmGjenopptakFerdigstilt,
   BegjæringOmGjenopptakFerdigstilteResponse,
   BetongFerdigstilt,
@@ -78,13 +82,27 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
     isLoading: isLoadingFerdigstilteGb,
     error: errorFerdigstilteGb,
   } = useClientKapteinApiFetch<BegjæringOmGjenopptakFerdigstilteResponse>('/begjaeringer-om-gjenopptak/ferdigstilte');
+  const {
+    data: ankerAfter2027,
+    isLoading: isLoadingAnkerAfter2027,
+    error: errorAnkerAfter2027,
+  } = useClientKapteinApiFetch<AnkerAfter2027FerdigstilteResponse>('/anker-etter-2027/ferdigstilte');
+  const {
+    data: ferdigstilteGbAfter2027,
+    isLoading: isLoadingFerdigstilteGbAfter2027,
+    error: errorFerdigstilteGbAfter2027,
+  } = useClientKapteinApiFetch<BegjæringOmGjenopptakAfter2027FerdigstilteResponse>(
+    '/begjaeringer-om-gjenopptak-etter-2027/ferdigstilte',
+  );
 
   if (
     isLoadingKlager ||
     isLoadingAnker ||
     betongFerdigstilteLoading ||
     omgjøringskravFerdigstilteLoading ||
-    isLoadingFerdigstilteGb
+    isLoadingFerdigstilteGb ||
+    isLoadingAnkerAfter2027 ||
+    isLoadingFerdigstilteGbAfter2027
   ) {
     return <Skeleton />;
   }
@@ -109,6 +127,14 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
     return <LoadingError title={`Feil ved lasting av data: ${errorFerdigstilteGb}`} />;
   }
 
+  if (errorAnkerAfter2027 !== null) {
+    return <LoadingError title={`Feil ved lasting av data: ${errorAnkerAfter2027}`} />;
+  }
+
+  if (errorFerdigstilteGbAfter2027 !== null) {
+    return <LoadingError title={`Feil ved lasting av data: ${errorFerdigstilteGbAfter2027}`} />;
+  }
+
   return (
     <BehandlingerData
       {...kodeverk}
@@ -117,6 +143,8 @@ export const Behandlinger = (kodeverk: KodeverkProps) => {
       betong={betongFerdigstilte.behandlinger}
       omgjøringskrav={omgjøringskravFerdigstilte.behandlinger}
       begjæringerOmGjenopptak={ferdigstilteGb.behandlinger}
+      ankerAfter2027={ankerAfter2027.behandlinger}
+      begjæringerOmGjenopptakAfter2027={ferdigstilteGbAfter2027.behandlinger}
     />
   );
 };
@@ -127,6 +155,8 @@ interface DataProps extends KodeverkProps {
   betong: BetongFerdigstilt[];
   omgjøringskrav: OmgjøringskravFerdigstilt[];
   begjæringerOmGjenopptak: BegjæringOmGjenopptakFerdigstilt[];
+  ankerAfter2027: AnkeAfter2027Ferdigstilt[];
+  begjæringerOmGjenopptakAfter2027: BegjæringOmGjenopptakAfter2027Ferdigstilt[];
 }
 
 const BehandlingerData = ({
@@ -135,15 +165,27 @@ const BehandlingerData = ({
   betong,
   omgjøringskrav,
   begjæringerOmGjenopptak,
+  ankerAfter2027,
+  begjæringerOmGjenopptakAfter2027,
   sakstyper,
   ytelser,
   klageenheter,
   utfall,
 }: DataProps) => {
-  const behandlinger = [...klager, ...anker, ...betong, ...omgjøringskrav, ...begjæringerOmGjenopptak];
+  const behandlinger = [
+    ...klager,
+    ...anker,
+    ...betong,
+    ...omgjøringskrav,
+    ...begjæringerOmGjenopptak,
+    ...ankerAfter2027,
+    ...begjæringerOmGjenopptakAfter2027,
+  ];
   const filteredBehandlinger = useFerdigstilteInPeriod(behandlinger);
 
-  const filteredAnker = useRegistreringshjemlerFiltered(useFerdigstiltInPeriod(useBaseFiltered(anker)));
+  const filteredAnker = useRegistreringshjemlerFiltered(
+    useFerdigstiltInPeriod(useBaseFiltered([...anker, ...ankerAfter2027])),
+  );
 
   const relevantYtelser = useRelevantYtelser(filteredBehandlinger, ytelser);
 
