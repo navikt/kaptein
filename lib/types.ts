@@ -324,26 +324,26 @@ export interface SakstypeToPåVentReasons extends IKodeverkSimpleValue<Sakstype>
 export const KA_SAKSTYPER = IS_2027_OR_LATER
   ? [
       Sakstype.KLAGE,
-      Sakstype.ANKE,
-      Sakstype.ANKE_AFTER_2027,
-      Sakstype.BEHANDLING_ETTER_TR_OPPHEVET,
       Sakstype.OMGJØRINGSKRAV,
-      Sakstype.BEGJÆRING_OM_GJENOPPTAK,
+      Sakstype.ANKE_AFTER_2027,
+      Sakstype.ANKE,
       Sakstype.BEGJÆRING_OM_GJENOPPTAK_AFTER_2027,
+      Sakstype.BEGJÆRING_OM_GJENOPPTAK,
+      Sakstype.BEHANDLING_ETTER_TR_OPPHEVET,
     ]
   : [
       Sakstype.KLAGE,
-      Sakstype.ANKE,
-      Sakstype.BEHANDLING_ETTER_TR_OPPHEVET,
       Sakstype.OMGJØRINGSKRAV,
+      Sakstype.ANKE,
       Sakstype.BEGJÆRING_OM_GJENOPPTAK,
+      Sakstype.BEHANDLING_ETTER_TR_OPPHEVET,
     ];
 
 export const TR_SAKSTYPER = IS_2027_OR_LATER
   ? [
-      Sakstype.ANKE_I_TRYGDERETTEN,
       Sakstype.ANKE_I_TR_AFTER_2027,
-      Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN,
+      Sakstype.ANKE_I_TRYGDERETTEN,
       Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TR_AFTER_2027,
+      Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN,
     ]
   : [Sakstype.ANKE_I_TRYGDERETTEN, Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN];
