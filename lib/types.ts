@@ -199,6 +199,14 @@ export type AnkerLedigeResponse = KapteinApiResponse<AnkeLedig>;
 export type AnkerTildelteResponse = KapteinApiResponse<AnkeTildelt>;
 export type AnkerFerdigstilteResponse = KapteinApiResponse<AnkeFerdigstilt>;
 
+export type AnkeAfter2027Ledig = BaseBehandling<Sakstype.ANKE_AFTER_2027> & Ledig & Frist;
+export type AnkeAfter2027Tildelt = BaseBehandling<Sakstype.ANKE_AFTER_2027> & Tildelt & Frist;
+export type AnkeAfter2027Ferdigstilt = BaseBehandling<Sakstype.ANKE_AFTER_2027> & Ferdigstilt & Avsluttet & Frist;
+
+export type AnkerAfter2027LedigeResponse = KapteinApiResponse<AnkeAfter2027Ledig>;
+export type AnkerAfter2027TildelteResponse = KapteinApiResponse<AnkeAfter2027Tildelt>;
+export type AnkerAfter2027FerdigstilteResponse = KapteinApiResponse<AnkeAfter2027Ferdigstilt>;
+
 // Behandling etter TR opphevet
 export type BetongLedig = BaseBehandling<Sakstype.BEHANDLING_ETTER_TR_OPPHEVET> & Ledig & Frist;
 export type BetongTildelt = BaseBehandling<Sakstype.BEHANDLING_ETTER_TR_OPPHEVET> & Tildelt & Frist;
@@ -227,6 +235,22 @@ export type BegjæringOmGjenopptakFerdigstilt = BaseBehandling<Sakstype.BEGJÆRI
 export type BegjæringOmGjenopptakLedigeResponse = KapteinApiResponse<BegjæringOmGjenopptakLedig>;
 export type BegjæringOmGjenopptakTildelteResponse = KapteinApiResponse<BegjæringOmGjenopptakTildelt>;
 export type BegjæringOmGjenopptakFerdigstilteResponse = KapteinApiResponse<BegjæringOmGjenopptakFerdigstilt>;
+
+export type BegjæringOmGjenopptakAfter2027Ledig = BaseBehandling<Sakstype.BEGJÆRING_OM_GJENOPPTAK_AFTER_2027> &
+  Frist &
+  Ledig;
+export type BegjæringOmGjenopptakAfter2027Tildelt = BaseBehandling<Sakstype.BEGJÆRING_OM_GJENOPPTAK_AFTER_2027> &
+  Frist &
+  Tildelt;
+export type BegjæringOmGjenopptakAfter2027Ferdigstilt = BaseBehandling<Sakstype.BEGJÆRING_OM_GJENOPPTAK_AFTER_2027> &
+  Ferdigstilt &
+  Avsluttet &
+  Frist;
+
+export type BegjæringOmGjenopptakAfter2027LedigeResponse = KapteinApiResponse<BegjæringOmGjenopptakAfter2027Ledig>;
+export type BegjæringOmGjenopptakAfter2027TildelteResponse = KapteinApiResponse<BegjæringOmGjenopptakAfter2027Tildelt>;
+export type BegjæringOmGjenopptakAfter2027FerdigstilteResponse =
+  KapteinApiResponse<BegjæringOmGjenopptakAfter2027Ferdigstilt>;
 
 interface SakITRBase {
   previousRegistreringshjemmelIdList: string[] | null;
@@ -260,10 +284,52 @@ export type AnkerITRLedigeResponse = KapteinApiResponse<AnkeITRLedig>;
 export type AnkerITRTildelteResponse = KapteinApiResponse<AnkeITRTildelt>;
 export type AnkerITRFerdigstilteResponse = KapteinApiResponse<AnkeITRFerdigstilt>;
 
-export type BaseSakITR = BaseAnkeITR | BaseBegjæringOmGjenopptakITR;
-export type LedigSakITR = AnkeITRLedig | BegjæringOmGjenopptakITRLedig;
-export type TildeltSakITR = AnkeITRTildelt | BegjæringOmGjenopptakITRTildelt;
-export type FerdigstiltSakITR = AnkeITRFerdigstilt | BegjæringOmGjenopptakITRFerdigstilt;
+type BaseAnkeITRAfter2027 = BaseBehandling<Sakstype.ANKE_I_TR_AFTER_2027> & SakITRBase;
+
+export type AnkeITRAfter2027Ledig = BaseAnkeITRAfter2027 & LedigSakITr;
+export type AnkeITRAfter2027Tildelt = BaseAnkeITRAfter2027 & Tildelt;
+export type AnkeITRAfter2027Ferdigstilt = BaseAnkeITRAfter2027 & Avsluttet & FerdigstiltSakITr<SakITRUtfall>;
+
+export type AnkerITRAfter2027LedigeResponse = KapteinApiResponse<AnkeITRAfter2027Ledig>;
+export type AnkerITRAfter2027TildelteResponse = KapteinApiResponse<AnkeITRAfter2027Tildelt>;
+export type AnkerITRAfter2027FerdigstilteResponse = KapteinApiResponse<AnkeITRAfter2027Ferdigstilt>;
+
+type BaseBegjæringOmGjenopptakITRAfter2027 = BaseBehandling<Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TR_AFTER_2027> &
+  SakITRBase;
+
+export type BegjæringOmGjenopptakITRAfter2027Ledig = BaseBegjæringOmGjenopptakITRAfter2027 & LedigSakITr;
+export type BegjæringOmGjenopptakITRAfter2027Tildelt = BaseBegjæringOmGjenopptakITRAfter2027 & Tildelt;
+export type BegjæringOmGjenopptakITRAfter2027Ferdigstilt = BaseBegjæringOmGjenopptakITRAfter2027 &
+  Avsluttet &
+  FerdigstiltSakITr<SakITRUtfall>;
+
+export type BegjæringOmGjenopptakITRAfter2027LedigeResponse =
+  KapteinApiResponse<BegjæringOmGjenopptakITRAfter2027Ledig>;
+export type BegjæringOmGjenopptakITRAfter2027TildelteResponse =
+  KapteinApiResponse<BegjæringOmGjenopptakITRAfter2027Tildelt>;
+export type BegjæringOmGjenopptakITRAfter2027FerdigstilteResponse =
+  KapteinApiResponse<BegjæringOmGjenopptakITRAfter2027Ferdigstilt>;
+
+export type BaseSakITR =
+  | BaseAnkeITR
+  | BaseBegjæringOmGjenopptakITR
+  | BaseAnkeITRAfter2027
+  | BaseBegjæringOmGjenopptakITRAfter2027;
+export type LedigSakITR =
+  | AnkeITRLedig
+  | BegjæringOmGjenopptakITRLedig
+  | AnkeITRAfter2027Ledig
+  | BegjæringOmGjenopptakITRAfter2027Ledig;
+export type TildeltSakITR =
+  | AnkeITRTildelt
+  | BegjæringOmGjenopptakITRTildelt
+  | AnkeITRAfter2027Tildelt
+  | BegjæringOmGjenopptakITRAfter2027Tildelt;
+export type FerdigstiltSakITR =
+  | AnkeITRFerdigstilt
+  | BegjæringOmGjenopptakITRFerdigstilt
+  | AnkeITRAfter2027Ferdigstilt
+  | BegjæringOmGjenopptakITRAfter2027Ferdigstilt;
 
 export interface KapteinApiResponse<T> {
   behandlinger: T[];
@@ -324,26 +390,26 @@ export interface SakstypeToPåVentReasons extends IKodeverkSimpleValue<Sakstype>
 export const KA_SAKSTYPER = IS_2027_OR_LATER
   ? [
       Sakstype.KLAGE,
-      Sakstype.ANKE,
-      Sakstype.ANKE_AFTER_2027,
-      Sakstype.BEHANDLING_ETTER_TR_OPPHEVET,
       Sakstype.OMGJØRINGSKRAV,
-      Sakstype.BEGJÆRING_OM_GJENOPPTAK,
+      Sakstype.ANKE_AFTER_2027,
+      Sakstype.ANKE,
       Sakstype.BEGJÆRING_OM_GJENOPPTAK_AFTER_2027,
+      Sakstype.BEGJÆRING_OM_GJENOPPTAK,
+      Sakstype.BEHANDLING_ETTER_TR_OPPHEVET,
     ]
   : [
       Sakstype.KLAGE,
-      Sakstype.ANKE,
-      Sakstype.BEHANDLING_ETTER_TR_OPPHEVET,
       Sakstype.OMGJØRINGSKRAV,
+      Sakstype.ANKE,
       Sakstype.BEGJÆRING_OM_GJENOPPTAK,
+      Sakstype.BEHANDLING_ETTER_TR_OPPHEVET,
     ];
 
 export const TR_SAKSTYPER = IS_2027_OR_LATER
   ? [
-      Sakstype.ANKE_I_TRYGDERETTEN,
       Sakstype.ANKE_I_TR_AFTER_2027,
-      Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN,
+      Sakstype.ANKE_I_TRYGDERETTEN,
       Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TR_AFTER_2027,
+      Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN,
     ]
   : [Sakstype.ANKE_I_TRYGDERETTEN, Sakstype.BEGJÆRING_OM_GJENOPPTAK_I_TRYGDERETTEN];
